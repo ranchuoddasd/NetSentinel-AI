@@ -1,0 +1,59 @@
+{
+  "test_records": 360,
+  "majority_baseline_accuracy": 0.1667,
+  "first_alert_accuracy": 0.175,
+  "complete_evidence_accuracy": 0.85,
+  "root_candidate_accuracy": 0.85,
+  "provisional_rate": 0.3361,
+  "confusion_matrix": {
+    "wan_outage": {
+      "wan_outage": 49,
+      "bgp_instability": 3,
+      "optical_failure": 4,
+      "congestion": 1,
+      "policy_block": 1,
+      "dns_failure": 2
+    },
+    "bgp_instability": {
+      "wan_outage": 2,
+      "bgp_instability": 50,
+      "optical_failure": 1,
+      "congestion": 2,
+      "policy_block": 3,
+      "dns_failure": 2
+    },
+    "optical_failure": {
+      "wan_outage": 0,
+      "bgp_instability": 0,
+      "optical_failure": 58,
+      "congestion": 0,
+      "policy_block": 0,
+      "dns_failure": 2
+    },
+    "congestion": {
+      "wan_outage": 1,
+      "bgp_instability": 2,
+      "optical_failure": 1,
+      "congestion": 51,
+      "policy_block": 2,
+      "dns_failure": 3
+    },
+    "policy_block": {
+      "wan_outage": 7,
+      "bgp_instability": 1,
+      "optical_failure": 2,
+      "congestion": 2,
+      "policy_block": 48,
+      "dns_failure": 0
+    },
+    "dns_failure": {
+      "wan_outage": 4,
+      "bgp_instability": 0,
+      "optical_failure": 1,
+      "congestion": 4,
+      "policy_block": 1,
+      "dns_failure": 50
+    }
+  },
+  "limitations": "Synthetic cases from same generator family; not production validation or calibrated confidence."
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetSentinel AI | Incident Intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#0a1220;--panel:#111e30;--line:#24364d;--muted:#a2b4c9;--accent:#55d9c0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#ecf5ff;font:15px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:28px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:18px}h1{font-size:28px;margin:0}h2{font-size:16px;margin:0 0 12px}h3{font-size:14px;margin:12px 0 4px}p{margin:5px 0}.muted,small{color:var(--muted)}.pill{border:1px solid var(--line);padding:6px 12px;border-radius:25px;color:var(--accent);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:19px 0}.panel,.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}.stat strong{display:block;font-size:28px;color:var(--accent)}.layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}.wide{grid-column:1/-1}.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:10px 0}
+select,button{font:inherit;background:#182a41;color:inherit;border:1px solid #35516b;border-radius:7px;padding:9px 12px;cursor:pointer}button.primary{background:var(--accent);color:#07221e;font-weight:700;border:0}button:disabled{opacity:.45;cursor:default}
+#hypothesis{font-size:24px;font-weight:700}.bar{height:8px;border-radius:6px;background:#25374a;overflow:hidden}.bar span{display:block;background:var(--accent);height:100%}.rank{display:grid;grid-template-columns:1fr 48px;gap:3px;margin:8px 0}.rank .bar{grid-column:1/-1}.event{border-left:3px solid var(--line);padding:7px 11px;margin:6px 0;background:#0e1929}.event b{color:#d4e6fa}.tag{display:inline-block;border-radius:5px;background:#233c48;padding:3px 7px;margin:3px;color:#b4f1e6}.status{color:#ffca76}ol{padding-left:20px}footer{color:var(--muted);font-size:12px;margin-top:18px}#error{color:#ff9e9b}@media(max-width:720px){main{padding:16px}.layout,.stats{grid-template-columns:1fr}header{align-items:flex-start;gap:10px}.wide{grid-column:auto}}
+</style></head><body><main>
+<header><div><h1>NetSentinel AI</h1><p class="muted">Adaptive network incident intelligence</p></div><span class="pill">READ-ONLY DEMO</span></header>
+<div class="stats"><div class="stat"><small>Training incidents</small><strong>960</strong></div><div class="stat"><small>First-alert accuracy</small><strong id="early">—</strong></div><div class="stat"><small>Full-evidence accuracy</small><strong id="full">—</strong></div></div>
+<section class="panel"><h2>Incident replay</h2><div class="controls"><select id="case" aria-label="Select incident"></select><button id="next" class="primary">Ingest next alert</button><button id="reset">Reset</button><span id="progress" class="muted"></span></div><div id="error" role="alert"></div></section>
+<div class="layout" style="margin-top:14px">
+<section class="panel"><h2>Current hypothesis</h2><div id="hypothesis">—</div><p id="status" class="status"></p><p>Root candidate: <b id="root">—</b></p><h3>Ranked model scores</h3><div id="ranks"></div><small>Relative model scores, not calibrated probabilities.</small></section>
+<section class="panel"><h2>Incoming evidence</h2><div id="alerts"></div><p class="muted" id="counts"></p></section>
+<section class="panel"><h2>Potential blast radius</h2><p class="muted">Reachable dependents in the synthetic topology</p><h3>Services</h3><div id="services"></div><h3>All dependents</h3><div id="nodes"></div><small>Potential impact only; not a measured outage.</small></section>
+<section class="panel"><h2>Recommended investigation</h2><ol id="steps"></ol><p class="muted">No network change is executed; human approval is required.</p></section>
+<section class="panel wide"><h2>Hypothesis history</h2><div id="history"></div></section></div>
+<footer>Mechanism: synthetic data + trained positive-evidence classifier + dependency reachability. Benchmark uses a separate random seed but shares the training generator. Not a production benchmark.</footer>
+</main><script>
+const $=id=>document.getElementById(id);let data,idx=0,stage=0,history=[];const pct=n=>(n*100).toFixed(1)+'%';
+const pretty=s=>s.replaceAll('_',' ');
+function node(parent,tag,content,cls){const el=document.createElement(tag);el.textContent=content;if(cls)el.className=cls;parent.append(el);return el}
+function clear(id){$(id).replaceChildren()}
+function tags(id,list){clear(id);if(!list.length)node($(id),'span','Not established','muted');list.forEach(s=>node($(id),'span',s,'tag'))}
+async function update(){
+ $('next').disabled=true;$('reset').disabled=true;$('case').disabled=true;
+ const c=data.cases[idx];$('progress').textContent=stage+' / '+c.events.length+' alerts';
+ try{
+ const response=await fetch('/api/triage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events:c.events.slice(0,stage)})});
+ const r=await response.json();if(!response.ok)throw Error(r.error);
+ $('hypothesis').textContent=stage?pretty(r.hypothesis):'Awaiting evidence';$('status').textContent=stage?pretty(r.status)+' • '+pct(r.model_score):'No alerts received';$('root').textContent=r.root_candidate||'Unestablished';
+ clear('ranks');r.ranked_hypotheses.forEach(x=>{const d=node($('ranks'),'div','','rank');node(d,'span',pretty(x.fault));node(d,'span',pct(x.score));const b=node(d,'div','','bar');const f=node(b,'span','');f.style.width=pct(x.score)});
+ clear('alerts');r.normalized_alerts.forEach(e=>node($('alerts'),'div',e.source+' · '+e.device+' · '+pretty(e.kind),'event'));
+ $('counts').textContent=r.unique_alerts+' unique / '+r.duplicate_alerts+' duplicates suppressed';
+ tags('services',r.potential_services);tags('nodes',r.potential_dependents);
+ clear('steps');r.recommended_checks.forEach(x=>node($('steps'),'li',x));
+ if(stage)history.push('Alert '+stage+' • '+pretty(r.hypothesis)+' • '+pct(r.model_score)+' • '+r.status);
+ clear('history');history.forEach(x=>node($('history'),'div',x,'event'));$('error').textContent='';
+ }catch(e){$('error').textContent=e.message}
+ finally{$('next').disabled=stage>=c.events.length;$('reset').disabled=false;$('case').disabled=false}
+}
+async function start(){data=await (await fetch('/api/demo')).json();$('early').textContent=pct(data.metrics.first_alert_accuracy);$('full').textContent=pct(data.metrics.complete_evidence_accuracy);data.cases.forEach((c,i)=>{let o=node($('case'),'option',c.name);o.value=i});await update()}
+$('case').onchange=()=>{idx=Number($('case').value);stage=0;history=[];update()};$('reset').onclick=()=>{stage=0;history=[];update()};$('next').onclick=()=>{stage++;update()};start().catch(e=>$('error').textContent=e.message);
+</script></body></html>

@@ -1,0 +1,92 @@
+[
+  {
+    "name": "WAN circuit outage",
+    "label": "wan_outage",
+    "events": [
+      {
+        "source": "SolarWinds",
+        "alert_code": "probe_loss",
+        "object": "app-pay",
+        "timestamp": 0
+      },
+      {
+        "source": "Fabric",
+        "event_type": "peer_down",
+        "node": "edge-01",
+        "timestamp": 1
+      },
+      {
+        "source": "ISP",
+        "alarm": "circuit_down",
+        "circuit_or_device": "wan-01",
+        "timestamp": 2
+      },
+      {
+        "source": "ISP",
+        "alarm": "carrier_loss",
+        "circuit_or_device": "wan-01",
+        "timestamp": 3
+      },
+      {
+        "source": "ISP",
+        "alarm": "circuit_down",
+        "circuit_or_device": "wan-01",
+        "timestamp": 4
+      }
+    ]
+  },
+  {
+    "name": "Firewall policy regression",
+    "label": "policy_block",
+    "events": [
+      {
+        "source": "SolarWinds",
+        "alert_code": "tcp_timeout",
+        "object": "app-trade",
+        "timestamp": 0
+      },
+      {
+        "source": "Fabric",
+        "event_type": "policy_change",
+        "node": "fw-01",
+        "timestamp": 1
+      },
+      {
+        "source": "Fabric",
+        "event_type": "policy_deny",
+        "node": "fw-01",
+        "timestamp": 2
+      }
+    ]
+  },
+  {
+    "name": "Congestion vs optical fault",
+    "label": "congestion",
+    "events": [
+      {
+        "source": "SolarWinds",
+        "alert_code": "packet_loss",
+        "object": "app-pay",
+        "timestamp": 0
+      },
+      {
+        "source": "Fabric",
+        "event_type": "crc_errors",
+        "node": "spine-01",
+        "timestamp": 1
+      },
+      {
+        "source": "Fabric",
+        "event_type": "high_utilization",
+        "node": "leaf-01",
+        "timestamp": 2
+      },
+      {
+        "source": "Fabric",
+        "event_type": "queue_drops",
+        "node": "leaf-01",
+        "timestamp": 3
+      }
+    ]
+  }
+]

@@ -1,0 +1,61 @@
+{
+  "nodes": {
+    "wan-01": "WAN circuit",
+    "edge-01": "Edge router",
+    "spine-01": "Fabric spine",
+    "leaf-01": "Fabric leaf A",
+    "leaf-02": "Fabric leaf B",
+    "fw-01": "Firewall",
+    "dns-01": "DNS resolver",
+    "app-pay": "Payments",
+    "app-trade": "Trading",
+    "app-web": "Customer portal",
+    "app-ops": "Operations"
+  },
+  "edges": [
+    [
+      "wan-01",
+      "edge-01"
+    ],
+    [
+      "edge-01",
+      "spine-01"
+    ],
+    [
+      "spine-01",
+      "leaf-01"
+    ],
+    [
+      "spine-01",
+      "leaf-02"
+    ],
+    [
+      "leaf-01",
+      "fw-01"
+    ],
+    [
+      "leaf-02",
+      "dns-01"
+    ],
+    [
+      "fw-01",
+      "app-pay"
+    ],
+    [
+      "fw-01",
+      "app-trade"
+    ],
+    [
+      "fw-01",
+      "app-web"
+    ],
+    [
+      "dns-01",
+      "app-web"
+    ],
+    [
+      "dns-01",
+      "app-ops"
+    ]
+  ]
+}
